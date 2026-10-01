@@ -1,0 +1,38 @@
+# Build and target artifacts
+target/
+*.jar
+*.war
+
+# IDE and Editor files
+.idea/
+.vscode/
+.serena/
+*.iml
+*.iws
+*.ipr
+.settings/
+.project
+.classpath
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Logs and temporary files
+*.log
+logs/
+temp/
+tmp/
+
+# Documentation and Markdown
+*.md
+docs/
+
+# Environment files
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db

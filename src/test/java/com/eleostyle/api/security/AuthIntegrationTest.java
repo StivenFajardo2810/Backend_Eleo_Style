@@ -1,6 +1,7 @@
 package com.eleostyle.api.security;
 
 import com.eleostyle.api.modules.usuario.dto.CreateUsuarioRequest;
+import com.eleostyle.api.modules.usuario.entity.RolUsuario;
 import com.eleostyle.api.modules.usuario.entity.Usuario;
 import com.eleostyle.api.modules.usuario.repository.UsuarioRepository;
 import com.eleostyle.api.security.dto.AuthResponse;
@@ -57,7 +58,7 @@ class AuthIntegrationTest {
             admin.setNombre("Admin Test");
             admin.setEmail("admin.test@eleostyle.com");
             admin.setPassword(passwordEncoder.encode("AdminPass123*"));
-            admin.setRol("ROLE_ADMIN");
+            admin.setRol(RolUsuario.ROLE_ADMIN);
             admin.setActivo(true);
             usuarioRepository.save(admin);
         }
@@ -131,7 +132,7 @@ class AuthIntegrationTest {
                 "Costurera Principal",
                 "costurera@eleostyle.com",
                 "ClaveSegura123*",
-                "ROLE_OPERARIO"
+                RolUsuario.ROLE_ADMIN
         );
 
         mockMvc.perform(post("/api/usuarios")

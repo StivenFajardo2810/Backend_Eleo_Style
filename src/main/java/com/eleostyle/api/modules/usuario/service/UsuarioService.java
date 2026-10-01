@@ -6,6 +6,7 @@ import com.eleostyle.api.modules.usuario.dto.ChangePasswordRequest;
 import com.eleostyle.api.modules.usuario.dto.CreateUsuarioRequest;
 import com.eleostyle.api.modules.usuario.dto.UpdateUsuarioRequest;
 import com.eleostyle.api.modules.usuario.dto.UsuarioDTO;
+import com.eleostyle.api.modules.usuario.entity.RolUsuario;
 import com.eleostyle.api.modules.usuario.entity.Usuario;
 import com.eleostyle.api.modules.usuario.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -56,7 +57,7 @@ public class UsuarioService {
         usuario.setNombre(request.getNombre());
         usuario.setEmail(request.getEmail().toLowerCase().trim());
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
-        usuario.setRol(request.getRol() != null ? request.getRol() : "ROLE_OPERARIO");
+        usuario.setRol(request.getRol() != null ? request.getRol() : RolUsuario.ROLE_ADMIN);
         usuario.setActivo(true);
 
         Usuario guardado = usuarioRepository.save(usuario);
@@ -75,7 +76,6 @@ public class UsuarioService {
 
         usuario.setNombre(request.getNombre());
         usuario.setEmail(request.getEmail().toLowerCase().trim());
-        usuario.setRol(request.getRol());
         usuario.setActivo(request.getActivo());
 
         Usuario actualizado = usuarioRepository.save(usuario);
@@ -101,5 +101,13 @@ public class UsuarioService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario", "id", id));
         usuario.setActivo(activo);
         usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        if (!usuarioRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Usuario", "id", id);
+        }
+        usuarioRepository.deleteById(id);
     }
 }

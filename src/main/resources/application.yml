@@ -14,6 +14,10 @@ app:
     expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24 horas
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:3000}
+  default-admin:
+    nombre: ${DEFAULT_ADMIN_NOMBRE:Administrador Eleo Style}
+    email: ${DEFAULT_ADMIN_EMAIL:admin@eleostyle.com}
+    password: ${DEFAULT_ADMIN_PASSWORD:Admin123*}
 
 # Documentación OpenAPI / Swagger
 springdoc:

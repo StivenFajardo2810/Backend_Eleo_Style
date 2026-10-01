@@ -24,6 +24,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     Page<Pedido> findByClienteId(Long clienteId, Pageable pageable);
 
+    long countByClienteId(Long clienteId);
+
     List<Pedido> findByEstado(EstadoPedido estado);
 
     Page<Pedido> findByEstado(EstadoPedido estado, Pageable pageable);
@@ -34,8 +36,15 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     long countByEstado(EstadoPedido estado);
 
-    @Query("SELECT MAX(p.id) FROM Pedido p")
-    Optional<Long> findMaxId();
+    long countByEstadoAndFechaEntregaRealBetween(EstadoPedido estado, LocalDate fechaInicio, LocalDate fechaFin);
+
+    @Query("SELECT COALESCE(SUM(p.precio), 0) FROM Pedido p WHERE p.estado = :estado AND p.fechaEntregaReal BETWEEN :inicio AND :fin")
+    java.math.BigDecimal sumPrecioByEstadoAndFechaEntregaRealBetween(@Param("estado") EstadoPedido estado,
+                                                                     @Param("inicio") LocalDate inicio,
+                                                                     @Param("fin") LocalDate fin);
+
+    @Query("SELECT p.categoria.id, p.categoria.nombre, COUNT(p.id) FROM Pedido p GROUP BY p.categoria.id, p.categoria.nombre ORDER BY COUNT(p.id) DESC")
+    List<Object[]> findDistribucionPorCategoriaRaw();
 
     @Query("SELECT p FROM Pedido p WHERE " +
            "(:estado IS NULL OR p.estado = :estado) AND " +

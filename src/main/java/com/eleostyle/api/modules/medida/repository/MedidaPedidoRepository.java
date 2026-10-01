@@ -11,5 +11,7 @@ public interface MedidaPedidoRepository extends JpaRepository<MedidaPedido, Long
 
     List<MedidaPedido> findByPedidoId(Long pedidoId);
 
+    java.util.Optional<MedidaPedido> findByIdAndPedidoId(Long id, Long pedidoId);
+
     void deleteByPedidoId(Long pedidoId);
 }

@@ -1,5 +1,6 @@
 package com.eleostyle.api.modules.usuario.dto;
 
+import com.eleostyle.api.modules.usuario.entity.RolUsuario;
 import com.eleostyle.api.modules.usuario.entity.Usuario;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -14,14 +15,14 @@ public class UsuarioDTO {
     private Long id;
     private String nombre;
     private String email;
-    private String rol;
+    private RolUsuario rol;
     private Boolean activo;
     private LocalDateTime fechaCreacion;
 
     public UsuarioDTO() {
     }
 
-    public UsuarioDTO(Long id, String nombre, String email, String rol, Boolean activo, LocalDateTime fechaCreacion) {
+    public UsuarioDTO(Long id, String nombre, String email, RolUsuario rol, Boolean activo, LocalDateTime fechaCreacion) {
         this.id = id;
         this.nombre = nombre;
         this.email = email;
@@ -66,11 +67,11 @@ public class UsuarioDTO {
         this.email = email;
     }
 
-    public String getRol() {
+    public RolUsuario getRol() {
         return rol;
     }
 
-    public void setRol(String rol) {
+    public void setRol(RolUsuario rol) {
         this.rol = rol;
     }
 

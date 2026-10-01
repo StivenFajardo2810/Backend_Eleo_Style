@@ -35,11 +35,9 @@ public class UserPrincipal implements UserDetails {
     }
 
     public static UserPrincipal create(Usuario usuario) {
-        String rol = usuario.getRol();
-        if (rol != null && !rol.startsWith("ROLE_")) {
-            rol = "ROLE_" + rol;
-        }
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(rol != null ? rol : "ROLE_OPERARIO"));
+        // El enum RolUsuario ya incluye el prefijo ROLE_ (ej: ROLE_ADMIN)
+        String rol = usuario.getRol() != null ? usuario.getRol().name() : "ROLE_ADMIN";
+        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(rol));
 
         return new UserPrincipal(
                 usuario.getId(),

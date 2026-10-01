@@ -1,5 +1,6 @@
 package com.eleostyle.api.modules.usuario.dto;
 
+import com.eleostyle.api.modules.usuario.entity.RolUsuario;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -14,18 +15,14 @@ public class UpdateUsuarioRequest {
 
     @NotBlank(message = "El nombre del usuario es obligatorio")
     @Size(max = 100, message = "El nombre no puede exceder los 100 caracteres")
-    @Schema(example = "María Gómez")
+    @Schema(example = "Administrador Eleo Style")
     private String nombre;
 
     @NotBlank(message = "El correo electrónico es obligatorio")
     @Email(message = "Formato de correo electrónico inválido")
     @Size(max = 150, message = "El correo no puede exceder los 150 caracteres")
-    @Schema(example = "maria.gomez@eleostyle.com")
+    @Schema(example = "admin@eleostyle.com")
     private String email;
-
-    @NotBlank(message = "El rol es obligatorio")
-    @Schema(example = "ROLE_OPERARIO")
-    private String rol;
 
     @NotNull(message = "El estado activo es obligatorio")
     @Schema(example = "true")
@@ -34,10 +31,9 @@ public class UpdateUsuarioRequest {
     public UpdateUsuarioRequest() {
     }
 
-    public UpdateUsuarioRequest(String nombre, String email, String rol, Boolean activo) {
+    public UpdateUsuarioRequest(String nombre, String email, Boolean activo) {
         this.nombre = nombre;
         this.email = email;
-        this.rol = rol;
         this.activo = activo;
     }
 
@@ -55,14 +51,6 @@ public class UpdateUsuarioRequest {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getRol() {
-        return rol;
-    }
-
-    public void setRol(String rol) {
-        this.rol = rol;
     }
 
     public Boolean getActivo() {

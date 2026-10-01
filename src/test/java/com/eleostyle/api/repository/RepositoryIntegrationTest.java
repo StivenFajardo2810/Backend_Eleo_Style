@@ -13,6 +13,7 @@ import com.eleostyle.api.modules.pedido.entity.HistorialEstado;
 import com.eleostyle.api.modules.pedido.entity.Pedido;
 import com.eleostyle.api.modules.pedido.repository.HistorialEstadoRepository;
 import com.eleostyle.api.modules.pedido.repository.PedidoRepository;
+import com.eleostyle.api.modules.usuario.entity.RolUsuario;
 import com.eleostyle.api.modules.usuario.entity.Usuario;
 import com.eleostyle.api.modules.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,7 +67,7 @@ class RepositoryIntegrationTest {
     @BeforeEach
     void setUp() {
         // 1. Guardar Usuario
-        operario = new Usuario(null, "Operario Costura", "operario@eleostyle.com", "secretHash", "ROLE_OPERARIO", true);
+        operario = new Usuario(null, "Operario Costura", "operario@eleostyle.com", "secretHash", RolUsuario.ROLE_ADMIN, true);
         operario = usuarioRepository.save(operario);
 
         // 2. Guardar Cliente

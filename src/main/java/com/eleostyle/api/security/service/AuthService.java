@@ -46,7 +46,7 @@ public class AuthService {
                 usuario.getId(),
                 usuario.getNombre(),
                 usuario.getEmail(),
-                usuario.getRol()
+                usuario.getRol() != null ? usuario.getRol().name() : null
         );
     }
 
