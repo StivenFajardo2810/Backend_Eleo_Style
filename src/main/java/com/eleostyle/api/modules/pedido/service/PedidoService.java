@@ -32,7 +32,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Servicio transaccional que gestiona el núcleo de negocio para pedidos, medidas y trazabilidad.
+ * Servicio transaccional que gestiona el núcleo de negocio para pedidos,
+ * medidas y trazabilidad.
  */
 @Service
 public class PedidoService {
@@ -46,12 +47,12 @@ public class PedidoService {
     private final UsuarioRepository usuarioRepository;
 
     public PedidoService(PedidoRepository pedidoRepository,
-                         ClienteRepository clienteRepository,
-                         CategoriaRepository categoriaRepository,
-                         TipoProductoRepository tipoProductoRepository,
-                         MedidaPedidoRepository medidaPedidoRepository,
-                         HistorialEstadoRepository historialEstadoRepository,
-                         UsuarioRepository usuarioRepository) {
+            ClienteRepository clienteRepository,
+            CategoriaRepository categoriaRepository,
+            TipoProductoRepository tipoProductoRepository,
+            MedidaPedidoRepository medidaPedidoRepository,
+            HistorialEstadoRepository historialEstadoRepository,
+            UsuarioRepository usuarioRepository) {
         this.pedidoRepository = pedidoRepository;
         this.clienteRepository = clienteRepository;
         this.categoriaRepository = categoriaRepository;
@@ -130,8 +131,7 @@ public class PedidoService {
                 null,
                 EstadoPedido.EN_PROCESO,
                 "Creación inicial del pedido",
-                usuario
-        );
+                usuario);
         historialEstadoRepository.save(historialInicial);
         guardado.getHistorialEstados().add(historialInicial);
 
@@ -171,11 +171,10 @@ public class PedidoService {
         Sort.Direction direction = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
         Pageable pageable = PageRequest.of(validPage, validSize, Sort.by(direction, sortField));
-        String filtroTermino = (termino != null && !termino.trim().isEmpty()) ? termino.trim() : null;
+        String filtroTermino = termino != null ? termino.trim() : "";
 
         Page<Pedido> pedidosPage = pedidoRepository.buscarPorFiltros(
-                estado, clienteId, categoriaId, filtroTermino, pageable
-        );
+                estado, clienteId, categoriaId, filtroTermino, pageable);
 
         Page<PedidoResumenDTO> dtoPage = pedidosPage.map(PedidoResumenDTO::fromEntity);
         return PageResponse.fromPage(dtoPage);
@@ -189,7 +188,8 @@ public class PedidoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Pedido", "id", id));
 
         if (pedido.getEstado() == EstadoPedido.ENTREGADO) {
-            throw new BusinessRuleException("No se pueden modificar los datos generales de un pedido que ya ha sido entregado.");
+            throw new BusinessRuleException(
+                    "No se pueden modificar los datos generales de un pedido que ya ha sido entregado.");
         }
 
         if (request.getFechaEstimadaEntrega().isBefore(request.getFechaInicio())) {
@@ -206,7 +206,8 @@ public class PedidoService {
         // Validación de Tipo de Producto
         TipoProducto tipoProducto = tipoProductoRepository.findById(request.getTipoProductoId())
                 .orElseThrow(() -> new ResourceNotFoundException("TipoProducto", "id", request.getTipoProductoId()));
-        if (!Boolean.TRUE.equals(tipoProducto.getActivo()) && !tipoProducto.getId().equals(pedido.getTipoProducto().getId())) {
+        if (!Boolean.TRUE.equals(tipoProducto.getActivo())
+                && !tipoProducto.getId().equals(pedido.getTipoProducto().getId())) {
             throw new BusinessRuleException("No se puede cambiar a un tipo de producto inactivo.");
         }
         if (!tipoProducto.getCategoria().getId().equals(categoria.getId())) {
@@ -239,7 +240,8 @@ public class PedidoService {
         EstadoPedido estadoAnterior = pedido.getEstado();
         EstadoPedido nuevoEstado = request.getNuevoEstado();
 
-        // Regla: si pasa a ENTREGADO, asigna fechaEntregaReal actual. Si sale de ENTREGADO, limpia fechaEntregaReal.
+        // Regla: si pasa a ENTREGADO, asigna fechaEntregaReal actual. Si sale de
+        // ENTREGADO, limpia fechaEntregaReal.
         if (nuevoEstado == EstadoPedido.ENTREGADO) {
             pedido.setFechaEntregaReal(LocalDate.now());
         } else if (estadoAnterior == EstadoPedido.ENTREGADO) {
@@ -256,8 +258,7 @@ public class PedidoService {
                 estadoAnterior,
                 nuevoEstado,
                 request.getMotivoONota(),
-                usuario
-        );
+                usuario);
         historialEstadoRepository.save(historial);
         pedido.getHistorialEstados().add(0, historial);
 

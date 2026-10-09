@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/health")
+@RequestMapping({ "/api/health", "/health" })
 @Tag(name = "Health", description = "Verificación de estado del servicio")
 public class HealthController {
 
@@ -20,6 +20,7 @@ public class HealthController {
     @Operation(summary = "Comprobar estado del servicio", description = "Retorna el estado operativo actual de la API")
     public ResponseEntity<Map<String, Object>> checkHealth() {
         Map<String, Object> response = new HashMap<>();
+        System.out.println("Estado del servicio: UP");
         response.put("status", "UP");
         response.put("application", "Backend Eleo Style");
         response.put("timestamp", LocalDateTime.now());
