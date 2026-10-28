@@ -2,6 +2,8 @@ package com.eleostyle.api.modules.usuario.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -12,7 +14,8 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
- * Entidad JPA que representa a un usuario del sistema (Administrador, Operario, etc.).
+ * Entidad JPA que representa a un usuario del sistema.
+ * Solo existe el rol ADMIN ya que la aplicación es usada por una sola persona.
  */
 @Entity
 @Table(name = "usuarios")
@@ -31,8 +34,9 @@ public class Usuario {
     @Column(nullable = false, length = 255)
     private String password;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
-    private String rol;
+    private RolUsuario rol = RolUsuario.ROLE_ADMIN;
 
     @Column(nullable = false)
     private Boolean activo = true;
@@ -46,12 +50,12 @@ public class Usuario {
     public Usuario() {
     }
 
-    public Usuario(Long id, String nombre, String email, String password, String rol, Boolean activo) {
+    public Usuario(Long id, String nombre, String email, String password, RolUsuario rol, Boolean activo) {
         this.id = id;
         this.nombre = nombre;
         this.email = email;
         this.password = password;
-        this.rol = rol;
+        this.rol = rol != null ? rol : RolUsuario.ROLE_ADMIN;
         this.activo = activo != null ? activo : true;
     }
 
@@ -63,7 +67,7 @@ public class Usuario {
             this.activo = true;
         }
         if (this.rol == null) {
-            this.rol = "ROLE_OPERARIO";
+            this.rol = RolUsuario.ROLE_ADMIN;
         }
     }
 
@@ -104,11 +108,11 @@ public class Usuario {
         this.password = password;
     }
 
-    public String getRol() {
+    public RolUsuario getRol() {
         return rol;
     }
 
-    public void setRol(String rol) {
+    public void setRol(RolUsuario rol) {
         this.rol = rol;
     }
 

@@ -4,6 +4,7 @@ import com.eleostyle.api.modules.catalogo.entity.Categoria;
 import com.eleostyle.api.modules.catalogo.entity.TipoProducto;
 import com.eleostyle.api.modules.catalogo.repository.CategoriaRepository;
 import com.eleostyle.api.modules.catalogo.repository.TipoProductoRepository;
+import com.eleostyle.api.modules.usuario.entity.RolUsuario;
 import com.eleostyle.api.modules.usuario.entity.Usuario;
 import com.eleostyle.api.modules.usuario.repository.UsuarioRepository;
 import org.slf4j.Logger;
@@ -28,6 +29,15 @@ public class DataInitializer implements CommandLineRunner {
     private final TipoProductoRepository tipoProductoRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @org.springframework.beans.factory.annotation.Value("${app.default-admin.nombre:Administrador Eleo Style}")
+    private String defaultAdminNombre;
+
+    @org.springframework.beans.factory.annotation.Value("${app.default-admin.email:admin@eleostyle.com}")
+    private String defaultAdminEmail;
+
+    @org.springframework.beans.factory.annotation.Value("${app.default-admin.password:Admin123*}")
+    private String defaultAdminPassword;
+
     public DataInitializer(UsuarioRepository usuarioRepository,
                            CategoriaRepository categoriaRepository,
                            TipoProductoRepository tipoProductoRepository,
@@ -48,13 +58,13 @@ public class DataInitializer implements CommandLineRunner {
         if (usuarioRepository.count() == 0) {
             log.info("Inicializando usuario administrador semilla...");
             Usuario admin = new Usuario();
-            admin.setNombre("Administrador Eleo Style");
-            admin.setEmail("admin@eleostyle.com");
-            admin.setPassword(passwordEncoder.encode("Admin123*"));
-            admin.setRol("ROLE_ADMIN");
+            admin.setNombre(defaultAdminNombre);
+            admin.setEmail(defaultAdminEmail);
+            admin.setPassword(passwordEncoder.encode(defaultAdminPassword));
+            admin.setRol(RolUsuario.ROLE_ADMIN);
             admin.setActivo(true);
             usuarioRepository.save(admin);
-            log.info("Usuario administrador creado: admin@eleostyle.com");
+            log.info("Usuario administrador inicializado exitosamente: {}", defaultAdminEmail);
         }
     }
 
