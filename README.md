@@ -1,118 +1,59 @@
-# ✂️ Backend — Eleo Style (Sistema de Gestión de Pedidos & Atelier)
+# Eleo Style — API de Gestión de Taller & Confección sobre Medida
 
-API REST robusta construida con **Spring Boot 4.0 (Java 25)** para la administración integral de órdenes de confección sobre medida, catálogo de prendas, catálogo de clientes, registro de medidas anatómicas, trazabilidad de producción y control de acceso con seguridad JWT.
+Sistema centralizado de órdenes de confección, toma de medidas anatómicas y seguimiento de producción en tiempo real.
 
----
-
-## 🚀 Tecnologías Principales
-
-- **Lenguaje:** Java 25
-- **Framework:** Spring Boot 4.0.8
-- **Persistencia:** Spring Data JPA / Hibernate ORM
-- **Bases de Datos:** PostgreSQL 16 (Producción / Docker) y H2 Database (Memoria / Pruebas)
-- **Seguridad:** Spring Security 6 + JJWT 0.12.6 (HMAC-SHA256) + BCrypt
-- **Documentación Interactiva:** Springdoc OpenAPI 2.8.5 (Swagger UI v3)
-- **Contenedores:** Docker & Docker Compose
-- **Gestor de Construcción:** Apache Maven (Wrapper incluido)
+Diseñado para talleres de sastrería, modistería y alta costura que coordinan pedidos en papel o planillas sueltas, perdiendo trazabilidad entre lo pactado con el cliente, el avance en taller y las fechas de entrega.
 
 ---
 
-## 📋 Módulos del Sistema
+## Cómo correrlo
 
-1. **Autenticación & Seguridad (`/api/auth` y `/api/usuarios`):**
-   - Inicio de sesión con emisión de Tokens Bearer JWT.
-   - Administración de usuarios con roles (`ROLE_ADMIN` y `ROLE_OPERARIO`).
-   - Cifrado seguro de contraseñas con algoritmo BCrypt.
-2. **Dashboard Ejecutivo (`/api/dashboard`):**
-   - Métricas de producción en tiempo real (pedidos en proceso, listos y entregados).
-   - Ingresos acumulados del mes y alertas tempranas de pedidos próximos a vencer o atrasados.
-   - Distribución porcentual de confecciones por categoría textil.
-3. **Gestión de Pedidos (`/api/pedidos`):**
-   - Registro de órdenes con cliente, categoría, tipo de prenda, precio cotizado y cronograma.
-   - Paginación dinámica y búsqueda multicriterio (por término, cliente, estado y fechas).
-   - Máquina de estados: `EN_PROCESO` ➔ `LISTO_PARA_ENTREGAR` ➔ `ENTREGADO`.
-   - Auditoría e historial inmutable de cambios de estado (`HistorialEstado`).
-   - Captura y edición de medidas corporales por pedido (`MedidaPedido`).
-4. **Directorio de Clientes (`/api/clientes`):**
-   - CRUD completo de clientes con historial de órdenes y notas de patronaje.
-5. **Catálogo de Confección (`/api/categorias` y `/api/tipos-producto`):**
-   - Categorías matrices: *Prendas de Vestir*, *Disfraces y Temáticos*, *Uniformes*.
-   - Tipos de producto específicos asociados a cada categoría.
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/StivenFajardo2810/Backend_Eleo_Style.git && cd Backend_Eleo_Style
 
----
+# 2. Iniciar la base de datos (PostgreSQL 16)
+docker compose up -d
 
-## ⚙️ Variables de Entorno (`.env`)
-
-Crea un archivo `.env` en la raíz del proyecto (puedes duplicar `.env.example`):
-
-```env
-# Servidor
-PORT=8080
-SPRING_PROFILES_ACTIVE=dev
-
-# Base de Datos (PostgreSQL)
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=eleo_style_db
-DB_USER=postgres
-DB_PASSWORD=postgres
-
-# Seguridad JWT (Clave HMAC-SHA256 de al menos 32 caracteres)
-JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-JWT_EXPIRATION_MS=86400000
-
-# CORS (Frontend Origins Permitidos)
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,http://localhost:4200
+# 3. Arrancar la API
+./mvnw spring-boot:run
 ```
 
----
+> **¿No tienes Docker instalado?** Corre directamente en memoria sin configurar nada:  
+> `./mvnw spring-boot:run -Dspring-boot.run.profiles=local`
 
-## 🛠️ Puesta en Marcha
-
-### Opción 1: Con PostgreSQL en Docker (Recomendado)
-
-1. **Iniciar la base de datos en Docker:**
-   ```powershell
-   docker compose up -d
-   ```
-2. **Ejecutar el backend:**
-   ```powershell
-   .\mvnw.cmd spring-boot:run
-   ```
-
-### Opción 2: Ejecución Inmediata sin Docker (Base de Datos H2 en Memoria)
-
-Ideal para pruebas rápidas de interfaz sin necesidad de contenedores:
-```powershell
-.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
-```
-*(Consola H2 disponible en `http://localhost:8080/h2-console` con JDBC URL `jdbc:h2:mem:eleo_style_db` y usuario `sa`)*.
+- **API lista en:** `http://localhost:8080`
+- **Documentación Swagger interactiva:** `http://localhost:8080/swagger-ui.html`
+- **Credenciales semilla incluidas:**  
+  - Administrador: `admin@eleostyle.com` / `Admin123*`  
+  - Operario de Taller: `operario@eleostyle.com` / `Operario123*`  
+  *(Carga automáticamente 4 clientes y 4 pedidos de muestra con medidas anatómicas y estados de prueba).*
 
 ---
 
-## 🔑 Credenciales Semilla por Defecto
+## Vista previa & Endpoints
 
-Al arrancar la aplicación por primera vez con la base vacía, el componente `DataInitializer` creará automáticamente:
+Una vez encendido, puedes probar todos los endpoints desde la interfaz visual de **Swagger UI** (`/swagger-ui.html`):
 
-| Rol | Correo Electrónico | Contraseña |
-| :--- | :--- | :--- |
-| **Administrador** | `admin@eleostyle.com` | `Admin123*` |
-| **Operario de Taller** | `operario@eleostyle.com` | `Operario123*` |
-
-*Además, se poblarán automáticamente 4 clientes y 4 pedidos iniciales con sus medidas anatómicas correspondientes.*
-
----
-
-## 📚 Documentación Interactiva (Swagger OpenAPI)
-
-Una vez iniciado el servidor, accede desde tu navegador a:
-
-- **Swagger UI:** [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-- **OpenAPI Schema (JSON):** [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
+- `POST /api/auth/login` — Autenticación y expedición de Bearer JWT.
+- `GET /api/dashboard` — Métricas de órdenes en proceso, entregas próximas e ingresos del mes.
+- `GET /api/pedidos` — Consulta paginada con filtros multicriterio (término, estado, categoría y rango de fechas).
+- `PATCH /api/pedidos/{id}/estado` — Máquina de estados (`EN_PROCESO` ➔ `LISTO_PARA_ENTREGAR` ➔ `ENTREGADO`) con auditoría inmutable de quién y cuándo lo cambió.
+- `POST /api/pedidos/{id}/medidas` — Registro y edición de medidas corporales tomadas al cliente.
+- `GET /api/clientes` y `GET /api/categorias` — Catálogos maestros y directorio de clientes.
 
 ---
 
-## 🗺️ Índice Técnico y Glosario
+## Decisiones técnicas y arquitectura
 
-- Consulta el [PROJECT_INDEX.md](file:///c:/Users/stive/OneDrive/Documentos/GitHub/Backend_Eleo_Style/PROJECT_INDEX.md) para ver el mapa de todas las clases Java, entidades y repositorios.
-- Consulta el [DICCIONARIO_DOCUMENTACION.md](file:///c:/Users/stive/OneDrive/Documentos/GitHub/Backend_Eleo_Style/DICCIONARIO_DOCUMENTACION.md) para comprender la arquitectura en capas, la máquina de estados y las reglas de negocio.
+- **Java 25 + Spring Boot 4:** Elegido por robustez en transacciones de negocio, tipado fuerte y concurrencia optimizada.
+- **PostgreSQL 16 + Hibernate / JPA:** PostgreSQL garantiza integridad referencial estricta en relaciones de pedidos, medidas y auditoría. Se implementó `JpaSpecificationExecutor` en lugar de consultas SQL fijas para construir búsquedas dinámicas sin fallos por parámetros nulos.
+- **Seguridad sin estado (Stateless JWT con JJWT 0.12 + BCrypt):** No mantiene sesiones en memoria en el servidor, permitiendo escalabilidad horizontal y comunicación segura y desacoplada con el frontend en React.
+- **Perfil local con base de datos H2:** Permite levantar y evaluar todo el sistema en 5 segundos con un solo comando sin lidiar con instalaciones de bases de datos externas.
+- **Diseño orientado al dominio modular:** Cada paquete (`cliente`, `pedido`, `catalogo`, `usuario`, `dashboard`) aísla sus controladores, entidades, DTOs y reglas de negocio, evitando acoplamientos innecesarios.
+
+---
+
+## Contexto del proyecto
+
+Desarrollado como solución práctica de portafolio fullstack para digitalizar el flujo operativo real de talleres de confección y alta costura.
