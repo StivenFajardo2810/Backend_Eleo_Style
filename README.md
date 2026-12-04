@@ -38,7 +38,8 @@ Una vez encendido, puedes probar todos los endpoints desde la interfaz visual de
 - `POST /api/auth/login` — Autenticación y expedición de Bearer JWT.
 - `GET /api/dashboard` — Métricas de órdenes en proceso, entregas próximas e ingresos del mes.
 - `GET /api/pedidos` — Consulta paginada con filtros multicriterio (término, estado, categoría y rango de fechas).
-- `PATCH /api/pedidos/{id}/estado` — Máquina de estados (`EN_PROCESO` ➔ `LISTO_PARA_ENTREGAR` ➔ `ENTREGADO`) con auditoría inmutable de quién y cuándo lo cambió.
+- `PATCH /api/pedidos/{id}/estado` — Máquina de estados (`EN_PROCESO` ➔ `LISTO_PARA_ENTREGAR` ➔ `ENTREGADO`) con auditoría inmutable de quién y cuándo lo cambió y notificación automática por correo electrónico al cliente (`EmailService` asíncrono).
+- `GET /api/pedidos/consulta-publica?contacto=` — Endpoint público para que el cliente consulte su perfil y todos sus pedidos (pendientes, próximos a terminar, listos y entregados) mediante celular, correo o código.
 - `POST /api/pedidos/{id}/medidas` — Registro y edición de medidas corporales tomadas al cliente.
 - `GET /api/clientes` y `GET /api/categorias` — Catálogos maestros y directorio de clientes.
 

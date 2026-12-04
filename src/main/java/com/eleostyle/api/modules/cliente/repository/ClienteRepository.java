@@ -14,19 +14,24 @@ import java.util.Optional;
 @Repository
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
-    List<Cliente> findByNombreContainingIgnoreCase(String nombre);
+       List<Cliente> findByNombreContainingIgnoreCase(String nombre);
 
-    Optional<Cliente> findByEmail(String email);
+       Optional<Cliente> findByEmail(String email);
 
-    Optional<Cliente> findByTelefono(String telefono);
+       Optional<Cliente> findByTelefono(String telefono);
 
-    boolean existsByEmail(String email);
+       boolean existsByEmail(String email);
 
-    boolean existsByTelefono(String telefono);
+       boolean existsByTelefono(String telefono);
 
-    @Query("SELECT c FROM Cliente c WHERE " +
-           "(:termino IS NULL OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :termino, '%')) " +
-           "OR LOWER(c.telefono) LIKE LOWER(CONCAT('%', :termino, '%')) " +
-           "OR LOWER(c.email) LIKE LOWER(CONCAT('%', :termino, '%')))")
-    Page<Cliente> buscarPorFiltro(@Param("termino") String termino, Pageable pageable);
+       @Query("SELECT c FROM Cliente c WHERE " +
+                     "LOWER(TRIM(c.email)) = LOWER(TRIM(:contacto)) " +
+                     "OR REPLACE(REPLACE(TRIM(c.telefono), ' ', ''), '-', '') = REPLACE(REPLACE(TRIM(:contacto), ' ', ''), '-', '')")
+       List<Cliente> findByEmailOrTelefono(@Param("contacto") String contacto);
+
+       @Query("SELECT c FROM Cliente c WHERE " +
+                     "(:termino IS NULL OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :termino, '%')) " +
+                     "OR LOWER(c.telefono) LIKE LOWER(CONCAT('%', :termino, '%')) " +
+                     "OR LOWER(c.email) LIKE LOWER(CONCAT('%', :termino, '%')))")
+       Page<Cliente> buscarPorFiltro(@Param("termino") String termino, Pageable pageable);
 }

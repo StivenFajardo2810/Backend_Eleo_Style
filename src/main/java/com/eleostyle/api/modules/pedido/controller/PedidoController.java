@@ -2,6 +2,7 @@ package com.eleostyle.api.modules.pedido.controller;
 
 import com.eleostyle.api.common.dto.PageResponse;
 import com.eleostyle.api.modules.pedido.dto.CambiarEstadoRequest;
+import com.eleostyle.api.modules.pedido.dto.ConsultaClienteDTO;
 import com.eleostyle.api.modules.pedido.dto.MedidaRequest;
 import com.eleostyle.api.modules.pedido.dto.PedidoDTO;
 import com.eleostyle.api.modules.pedido.dto.PedidoRequest;
@@ -63,7 +64,8 @@ public class PedidoController {
                     String[] parts = sort.split(",");
                     String prop = parts[0].trim();
                     Sort.Direction dir = parts.length > 1 && parts[1].trim().equalsIgnoreCase("asc")
-                            ? Sort.Direction.ASC : Sort.Direction.DESC;
+                            ? Sort.Direction.ASC
+                            : Sort.Direction.DESC;
                     sortObj = Sort.by(dir, prop);
                 } else {
                     sortObj = Sort.by(Sort.Direction.DESC, sort.trim());
@@ -91,6 +93,25 @@ public class PedidoController {
         return ResponseEntity.ok(pedidoService.obtenerPorCodigo(codigo));
     }
 
+    @GetMapping("/consulta-publica")
+    @Operation(summary = "Consultar perfil de cliente y todos sus pedidos mediante celular, correo o código")
+    public ResponseEntity<ConsultaClienteDTO> consultarPorContacto(
+            @RequestParam(required = false) String contacto,
+            @RequestParam(required = false) String termino,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String telefono) {
+
+        String valor = contacto;
+        if (valor == null || valor.isBlank())
+            valor = termino;
+        if (valor == null || valor.isBlank())
+            valor = email;
+        if (valor == null || valor.isBlank())
+            valor = telefono;
+
+        return ResponseEntity.ok(pedidoService.consultarPedidosPorContacto(valor));
+    }
+
     @PostMapping
     @Operation(summary = "Registrar nuevo pedido con medidas")
     public ResponseEntity<PedidoDTO> crear(@Valid @RequestBody PedidoRequest request) {
@@ -106,7 +127,8 @@ public class PedidoController {
 
     @PatchMapping("/{id}/estado")
     @Operation(summary = "Actualizar estado de un pedido y registrar trazabilidad")
-    public ResponseEntity<PedidoDTO> cambiarEstado(@PathVariable Long id, @Valid @RequestBody CambiarEstadoRequest request) {
+    public ResponseEntity<PedidoDTO> cambiarEstado(@PathVariable Long id,
+            @Valid @RequestBody CambiarEstadoRequest request) {
         return ResponseEntity.ok(pedidoService.cambiarEstado(id, request));
     }
 
